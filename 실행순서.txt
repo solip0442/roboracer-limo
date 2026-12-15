@@ -1,0 +1,45 @@
+================ 시험 실행 순서 (solimo = v10-08 + 시험용 파일) ================
+(이 파일 보기: cat ~/roboracer-limo/실행순서.txt)
+
+[0] 코드 받기 - wego@ubuntu 창, Wi-Fi 켠 상태  (이건 노션에서 보고 치기)
+    cd ~ && sudo rm -rf roboracer-limo; git clone --depth 1 -b solimo https://github.com/solip0442/roboracer-limo.git
+
+[1] 리모컨 켜기 + 로봇 앞 불빛 초록(애커만) 확인
+
+[2] USB 꽂고 조교 맵 넣기 - wego@ubuntu 창
+    ~/roboracer-limo/setmap.sh
+    -> "MAP=maps/(조교맵).yaml" 나오면 성공
+    -> 못 찾으면:  ls /media/wego   →   ~/roboracer-limo/setmap.sh /media/wego/USB이름
+
+[3] 실행
+    cd ~/roboracer-limo && ./start.sh
+    -> "[up] ===== 완료 =====" 까지 기다리기 (창이 root@ubuntu 로 바뀜 = 도커 안)
+    -> rviz에 조교 트랙 맵이 떴는지 확인 (연습 맵이면 [2]부터 다시)
+
+[4] control_mode 확인 - root@ubuntu 창
+    ./cm.sh        (끄기: Ctrl+C)
+    1  : 정상
+    0  : 리모컨 꺼짐/배터리 → 리모컨 켜기
+    3등: 리모컨 조종 모드 → 스위치 하나씩 바꿔서 1 되는 위치 찾기 (보통 SWB)
+    안 나옴: ros2 daemon stop  후 다시 ./cm.sh
+
+[5] Wi-Fi 끄기
+
+[6] rviz → 2D Pose Estimate
+    차 위치 클릭 + 화살표를 "시계방향 진행 쪽"으로 끌기 (반대면 역주행!)
+    빨간 라이다 점이 맵 벽에 겹치면 OK
+
+[7] 출발
+    ./race.sh       (root@ubuntu 창)
+    "Enter를 누르면 출발" 뜨면 대기 → 조교 "출발"에 Enter → 이후 손 떼기
+
+---------------- 경기 중 ----------------
+- 멈추기(E-stop): 리모컨 레버(1 되던 스위치) 넘기기 → 다시 되돌리면 이어서 주행
+- 심판이 차를 옮기거나 방향 바꾼 경우: E-stop 상태에서 rviz 2D Pose Estimate 다시 찍고 레버 되돌리기
+- rviz 꺼지면: ./rviz.sh
+- 이상하면 전부 재시작: ./down.sh && ./up.sh   → [4]부터
+
+---------------- 경기 후 정리 ----------------
+root@ubuntu 창:   exit
+wego@ubuntu 창:   sudo docker stop race; cd ~ && sudo rm -rf roboracer-limo && sudo docker rmi solip0442/roboracer-limo:latest
+확인(아무것도 안 나오면 끝):  sudo docker images | grep roboracer; ls ~ | grep roboracer
